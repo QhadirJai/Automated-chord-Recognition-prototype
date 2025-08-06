@@ -1,0 +1,218 @@
+/* General Reset */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #121212;
+    color: #fff;
+    scroll-behavior: smooth;
+}
+
+/* Full Page Sections */
+.hero-section, .form-section-wrapper {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+}
+
+/* Hero Section */
+.section-content {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 90%;
+    max-width: 1200px;
+}
+
+.hero-details {
+    flex: 1;
+    margin-right: 20px;
+}
+
+.hero-details .title {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    color: #d400ff;
+    letter-spacing: 1px; /* Slightly spaced out letters for emphasis */
+}
+
+.hero-details h3 {
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    color: #ffffff;
+}
+
+.hero-details .description {
+    font-size: 1rem;
+    margin-bottom: 20px;
+    color: #ddd;
+    line-height: 1.6; /* Increased line-height for better readability */
+}
+
+.scroll-button {
+    background-color: #d400ff;
+    color: #000;
+    padding: 12px 25px; /* Increased padding for better touch targets */
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 20px;
+    transition: background-color 0.3s, transform 0.2s; /* Added smooth transition */
+}
+
+.scroll-button:hover {
+    background-color: #a300cc; /* Darker shade for hover effect */
+    transform: translateY(-3px); /* Subtle lift effect on hover */
+}
+
+/* Hero Image */
+.hero-image-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden; /* Ensure the image doesn't overflow the container */
+}
+
+.hero-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease-in-out; /* Smooth transformation */
+    animation: zoomInOut 10s infinite alternate;
+}
+
+.hero-image:hover {
+    transform: scale(1.05); /* Slight zoom effect on hover */
+}
+
+@keyframes zoomInOut {
+    0% {
+        transform: scale(1); /* Original size */
+    }
+    50% {
+        transform: scale(1.075); /* Intermediate zoom */
+    }
+    100% {
+        transform: scale(1.1); /* Maximum zoom */
+    }
+}
+
+
+.hero-video {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.5);
+    object-fit: cover; /* Ensures the video covers the container */
+}
+
+/* Form Section */
+.form-section-wrapper {
+    background: #181818;
+    padding: 50px;
+}
+
+.form-section {
+    background: #242424;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+}
+
+.form-section h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #CF9FFF;
+    letter-spacing: 1px; /* Slight letter-spacing */
+}
+
+/* Input and Button Styling */
+label {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    display: block;
+    color: #ddd;
+}
+
+input[type="file"] {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #555;
+    border-radius: 5px;
+    background: #333;
+    color: #fff;
+    width: 100%;
+    transition: border-color 0.3s ease; /* Smooth transition */
+}
+
+input[type="file"]:focus {
+    border-color: #d400ff; /* Highlight border on focus */
+}
+
+button {
+    background-color: #CF9FFF;
+    color: #000;
+    padding: 12px 25px; /* Larger padding for better UI */
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 20px;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+button:hover {
+    background-color: #a300cc; /* Darker shade for hover effect */
+    transform: translateY(-3px); /* Subtle lift effect */
+}
+
+/* Record Controls */
+.record-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.mic-button {
+    background-color: #ff4c4c;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    padding: 20px;
+    font-size: 30px; /* Increased font size for better visibility */
+    cursor: pointer;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, box-shadow 0.3s ease; /* Added smooth transition */
+}
+
+.mic-button:active {
+    transform: scale(0.95);
+}
+
+.mic-button.disabled {
+    background-color: #555;
+    cursor: not-allowed;
+}
+
+.mic-button:hover {
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.3); /* Enhanced hover shadow */
+}
+
+/* Recording Text */
+.recording-text {
+    font-size: 16px;
+    color: #df64eb;
+    margin-top: 10px;
+    text-align: center;
+}

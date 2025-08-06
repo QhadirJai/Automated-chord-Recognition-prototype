@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chord Recognition</title>
+    <link rel="icon" href="/static/guitar_18171883.png" type="image/png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="section-content">
+            <!-- Hero Details -->
+            <div class="hero-details">
+                <h2 class="title">Automated Chord Recognition</h2>
+                <h3>Unlock the Music</h3>
+                <p class="description">Uncover the hidden harmonies within your music with our cutting-edge chord recognition tool. 
+                    Analyze any audio file and unlock a deeper understanding of musical structure.</p>
+                <button class="scroll-button" onclick="scrollToForm()">Lets Recognize Your Chord</button>
+            </div>
+            <!-- Hero Image -->
+            <div class="hero-image-wrapper">
+                <img src="/static/bg.jpg" alt="hero" class="hero-image">
+            </div>
+            <!-- <div class="hero-image-wrapper">
+                <video autoplay muted loop class="hero-video">
+                    <source src="/static/bg1.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div> -->
+            
+        </div>
+    </section>
+
+    <!-- Form Section -->
+    <section class="form-section-wrapper" id="form-section">
+        <div class="form-section">
+            <h3>Chord Recognition Form</h3>
+            <form id="upload-form" method="post" enctype="multipart/form-data" action="/upload">
+                <label for="audio">Upload WAV File:</label>
+                <input type="file" id="audio" name="audio" accept=".wav">
+                <button type="submit">Predict Chord</button>
+            </form>
+            <hr>
+            <button id="record-button" class="mic-button">
+                <i class="fa fa-microphone"></i>
+            </button>
+            <p id="recording-status" class="recording-text">Click to Start Recording</p>
+            <div id="response"></div>
+        </div>
+    </section>
+<!-- Playback and Chord Display -->
+<!-- Playback and Chord Display -->
+<section id="playback-section" class="form-section-wrapper">
+    <div class="form-section">
+        <h3>Playback and Recognized Chords</h3>
+        <audio id="audio-playback" controls></audio>
+        <div id="chord-display" style="margin-top: 20px; font-size: 1.2rem; color: #CF9FFF;">
+            Current Chord: <span id="current-chord">N/A</span>
+        </div>
+        <div id="chord-list-container" style="margin-top: 20px; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">
+            <h4>Recognized Chords Timeline:</h4>
+            <ul id="chord-list" style="list-style-type: none; padding: 0; margin: 0; font-size: 1rem; color: #c301ea;"></ul>
+        </div>
+    </div>
+</section>
+
+    <!-- JavaScript -->
+    <script>
+        // Scroll to Form Section
+        function scrollToForm() {
+            document.getElementById('form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+// Fetch API for Recording Simulation
+// Handle Recording
+document.getElementById('record-button').addEventListener('click', () => {
+    const recordingStatus = document.getElementById('recording-status');
+    let remainingTime = 30; // Recording time in seconds
+    let recordingInterval;
+
+    // Set up recording
+    fetch('/record', { method: 'POST' })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('response').innerText = `Error: ${data.error}`;
+                return;
+            }
+
+            // Set up audio playback for recorded audio
+            const audioElement = document.getElementById('audio-playback');
+            audioElement.src = data.audio_path;
+            audioElement.play(); // Start playing the audio immediately
+
+            // Populate the scrollable chord list
+            const chordList = document.getElementById('chord-list');
+            chordList.innerHTML = ''; // Clear previous list
+            data.predicted_chords.forEach((chord, index) => {
+                const listItem = document.createElement('li');
+                listItem.textContent = `Time ${chord.timestamp.toFixed(2)}s: ${chord.chord} (${chord.confidence})`;
+                listItem.id = `chord-${index}`;
+                chordList.appendChild(listItem);
+            });
+
+            // Display current chord during playback
+            const chordDisplay = document.getElementById('current-chord');
+            let lastUpdatedChordIndex = -1;
+            let currentChordIndex = 0;
+
+            audioElement.addEventListener('timeupdate', () => {
+                const currentTime = audioElement.currentTime;
+                const chord = data.predicted_chords[currentChordIndex];
+
+                if (currentTime >= chord.timestamp) {
+                    if (currentChordIndex !== lastUpdatedChordIndex) {
+                        lastUpdatedChordIndex = currentChordIndex;
+                        chordDisplay.textContent = chord.chord;
+
+                        // Scroll to the current chord in the list
+                        const currentListItem = document.getElementById(`chord-${currentChordIndex}`);
+                        if (currentListItem) {
+                            currentListItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+
+                        currentChordIndex++;
+                    }
+                }
+            });
+        })
+        .catch(error => {
+            document.getElementById('response').innerText = `Error: ${error}`;
+        });
+
+    // Update recording status every second
+    recordingStatus.textContent = `Recording... ${remainingTime} seconds left`;
+    recordingInterval = setInterval(() => {
+        remainingTime--;
+        if (remainingTime > 0) {
+            recordingStatus.textContent = `Recording... ${remainingTime} seconds left`;
+        } else {
+            clearInterval(recordingInterval);
+            stopRecording();
+        }
+    }, 1000);
+
+    // Stop recording after 30 seconds
+    function stopRecording() {
+        clearInterval(recordingInterval);
+        recordingStatus.textContent = 'Recording finished.';
+        // Add logic to stop recording on the server if needed
+    }
+});
+
+
+
+        // Handle File Upload
+        document.getElementById('upload-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+
+    fetch('/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+            return;
+        }
+
+        // Set up audio playback
+        const audioElement = document.getElementById('audio-playback');
+        const chords = data.predicted_chords; // Array of { chord, confidence, timestamp }
+
+        // Set the uploaded file for playback
+        const uploadedFile = document.getElementById('audio').files[0];
+        audioElement.src = URL.createObjectURL(uploadedFile);
+
+        // Prepare chord timeline
+        const chordList = document.getElementById('chord-list');
+        chordList.innerHTML = ''; // Clear previous list
+
+        chords.forEach((chord, index) => {
+            const listItem = document.createElement('li');
+            listItem.textContent = `Time ${chord.timestamp.toFixed(2)}s: ${chord.chord} (${chord.confidence})`;
+            listItem.id = `chord-${index}`;
+            chordList.appendChild(listItem);
+        });
+
+        const chordDisplay = document.getElementById('current-chord');
+        let currentChordIndex = 0;
+        let intervalId = null; // Store interval ID
+
+        // Function to update chord display
+        function updateChordDisplay() {
+            const currentTime = audioElement.currentTime;
+
+            // Loop through chords to find the latest match
+            while (
+                currentChordIndex < chords.length - 1 &&
+                currentTime >= chords[currentChordIndex + 1].timestamp
+            ) {
+                currentChordIndex++;
+            }
+
+            // Update display only if there's a valid chord
+            if (chords[currentChordIndex]) {
+                chordDisplay.textContent = chords[currentChordIndex].chord;
+
+                // Scroll to the current chord in the list
+                const currentListItem = document.getElementById(`chord-${currentChordIndex}`);
+                if (currentListItem) {
+                    currentListItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        // Start precise interval for checking chord updates every 100ms
+        intervalId = setInterval(updateChordDisplay, 100);
+
+        // Stop checking when audio ends
+        audioElement.addEventListener('ended', () => {
+            clearInterval(intervalId);
+        });
+
+        // Auto-play the uploaded audio after processing
+        audioElement.play();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+});
+
+
+    </script>
+</body>
+
+</html>
