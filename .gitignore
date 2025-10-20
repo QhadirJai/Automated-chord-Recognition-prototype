@@ -28,3 +28,5 @@ models/
 *.txt
 .DS_Store
 .ipynb_checkpoints/
+
+.static/bg1.mp4
