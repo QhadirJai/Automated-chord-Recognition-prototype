@@ -1,0 +1,30 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+env/
+venv/
+.venv/
+
+# Datasets & Models
+data/
+dataset/
+models/
+*.h5
+*.pt
+*.pkl
+*.zip
+*.tar
+*.csv
+*.wav
+*.mp3
+*.npy
+
+# Logs and cache
+*.log
+*.txt
+.DS_Store
+.ipynb_checkpoints/
