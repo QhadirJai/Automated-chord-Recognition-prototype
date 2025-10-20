@@ -29,4 +29,14 @@ models/
 .DS_Store
 .ipynb_checkpoints/
 
-.static/bg1.mp4
+# Ignore virtual environment
+venv/
+.env/
+env/
+
+# Ignore large video files
+*.mp4
+
+# Ignore TensorFlow binaries and DLLs
+*.dll
+*.pyd
